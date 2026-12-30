@@ -1,0 +1,1775 @@
+```html
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sean Store Manager</title>
+  <style>
+    :root {
+      --bg-base: #090814;
+      --bg-grad: radial-gradient(circle at 82% 14%, rgba(167, 139, 250, 0.14), transparent 36%),
+                 radial-gradient(circle at 18% 82%, rgba(99, 102, 241, 0.12), transparent 40%),
+                 linear-gradient(145deg, #090814 0%, #121024 48%, #1b1734 100%);
+      --card-bg: rgba(24, 20, 46, 0.78);
+      --card-bg-hover: rgba(31, 26, 58, 0.88);
+      --card-border: rgba(196, 181, 253, 0.16);
+      --card-border-hover: rgba(196, 181, 253, 0.36);
+      --surface-bg: rgba(10, 8, 22, 0.78);
+      --header-bg: rgba(9, 8, 20, 0.84);
+      --text-main: #f8f7ff;
+      --text-muted: #aba3d1;
+      --lavender: #c4b5fd;
+      --accent: #a78bfa;
+      --accent-deep: #7c3aed;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(167, 139, 250, 0.14);
+      --moon-gold: #fde68a;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --glow: 0 0 24px rgba(167, 139, 250, 0.16);
+    }
+
+    html.light {
+      --bg-base: #f5f3ff;
+      --bg-grad: radial-gradient(circle at 82% 14%, rgba(167, 139, 250, 0.2), transparent 36%),
+                 linear-gradient(145deg, #f8fafc 0%, #f3e8ff 52%, #e0e7ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-bg-hover: rgba(255, 255, 255, 0.98);
+      --card-border: rgba(124, 58, 237, 0.16);
+      --card-border-hover: rgba(124, 58, 237, 0.34);
+      --surface-bg: #f5f3ff;
+      --header-bg: rgba(255, 255, 255, 0.88);
+      --text-main: #1e1b4b;
+      --text-muted: #64748b;
+      --lavender: #7c3aed;
+      --accent: #7c3aed;
+      --accent-deep: #6d28d9;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(124, 58, 237, 0.1);
+      --moon-gold: #f59e0b;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --shadow: 0 12px 28px rgba(76, 29, 149, 0.08);
+      --glow: 0 0 20px rgba(124, 58, 237, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Night Sky Layer */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sky-star {
+      position: absolute;
+      border-radius: 50%;
+      background: #f8f7ff;
+      opacity: 0.65;
+      will-change: transform, opacity;
+    }
+    html.light .sky-star { background: #7c3aed; opacity: 0.18; }
+    .sky-cloud {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(closest-side, rgba(196, 181, 253, 0.12), transparent);
+      filter: blur(8px);
+      will-change: transform;
+    }
+    html.light .sky-cloud { background: radial-gradient(closest-side, rgba(167, 139, 250, 0.22), transparent); }
+    .shooting-star {
+      position: absolute;
+      top: 16%;
+      left: -140px;
+      width: 110px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(253, 230, 138, 0), rgba(253, 230, 138, 0.9), rgba(255, 255, 255, 0));
+      transform: rotate(22deg);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    html.light .shooting-star { display: none; }
+
+    /* Keyframes (GPU-accelerated: transform + opacity only) */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.22; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes driftRight {
+      0% { transform: translate3d(-4vw, 0, 0); }
+      50% { transform: translate3d(5vw, -6px, 0); }
+      100% { transform: translate3d(-4vw, 0, 0); }
+    }
+    @keyframes driftLeft {
+      0% { transform: translate3d(4vw, 0, 0); }
+      50% { transform: translate3d(-5vw, 5px, 0); }
+      100% { transform: translate3d(4vw, 0, 0); }
+    }
+    @keyframes shoot {
+      0%, 84% { transform: translate3d(-12vw, -4vh, 0) rotate(22deg); opacity: 0; }
+      87% { opacity: 0.95; }
+      94% { transform: translate3d(118vw, 38vh, 0) rotate(22deg); opacity: 0; }
+      100% { transform: translate3d(118vw, 38vh, 0) rotate(22deg); opacity: 0; }
+    }
+    @keyframes tailSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes moonPulse {
+      0%, 100% { transform: scale(1); opacity: 0.78; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes backdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate3d(20px, -6px, 0) scale(0.95); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    body:not(.no-anim) .twinkle { animation: twinkle var(--dur, 3.6s) ease-in-out var(--delay, 0s) infinite; }
+    body:not(.no-anim) .cloud-r { animation: driftRight 26s ease-in-out infinite; }
+    body:not(.no-anim) .cloud-l { animation: driftLeft 32s ease-in-out infinite; }
+    body:not(.no-anim) .shooting-star { animation: shoot 14s ease-in-out infinite; }
+    body:not(.no-anim) .cat-tail { transform-origin: 18px 56px; animation: tailSway 4.2s ease-in-out infinite; }
+    body:not(.no-anim) .moon-aura { transform-origin: center; animation: moonPulse 5.2s ease-in-out infinite; }
+    body:not(.no-anim) .float-soft { animation: floatSlow 5.5s ease-in-out infinite; }
+    body:not(.no-anim) .stagger { opacity: 0; animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body:not(.no-anim) .s-1 { animation-delay: 0.03s; }
+    body:not(.no-anim) .s-2 { animation-delay: 0.08s; }
+    body:not(.no-anim) .s-3 { animation-delay: 0.13s; }
+    body:not(.no-anim) .s-4 { animation-delay: 0.18s; }
+    body:not(.no-anim) .s-5 { animation-delay: 0.23s; }
+    body:not(.no-anim) .modal-backdrop { animation: backdropIn 0.2s ease-out forwards; }
+    body:not(.no-anim) .modal { animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body:not(.no-anim) .toast { animation: toastIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    body.no-anim *, body.no-anim *::before, body.no-anim *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* Form Controls */
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.62rem 0.82rem;
+      border-radius: 0.78rem;
+      border: 1px solid var(--card-border);
+      background: var(--surface-bg);
+      color: var(--text-main);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    label { display: block; font-size: 0.73rem; color: var(--text-muted); margin-bottom: 0.3rem; font-weight: 500; }
+
+    /* Cards & Buttons */
+    .hidden { display: none !important; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: border-color 0.22s, background-color 0.22s, transform 0.22s, box-shadow 0.22s;
+    }
+    .card-hover:hover {
+      border-color: var(--card-border-hover);
+      background: var(--card-bg-hover);
+      box-shadow: var(--shadow), var(--glow);
+      transform: translate3d(0, -2px, 0);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.62rem 1rem;
+      border-radius: 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: transform 0.14s, opacity 0.18s, box-shadow 0.2s, background 0.18s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.32);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 24px rgba(124, 58, 237, 0.45); opacity: 0.96; }
+    .btn-soft { background: var(--accent-soft); color: var(--text-main); border: 1px solid var(--card-border); }
+    .btn-soft:hover { border-color: var(--card-border-hover); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.28); }
+    .btn-green { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.28); }
+    .btn-sm { padding: 0.4rem 0.72rem; font-size: 0.76rem; border-radius: 0.65rem; }
+
+    /* Uniform 36px Icon Buttons */
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      padding: 0;
+      border-radius: 0.72rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      transition: transform 0.14s, border-color 0.2s, background 0.2s;
+    }
+    .btn-icon:hover { border-color: var(--card-border-hover); }
+    .btn-icon:active { transform: scale(0.93); }
+    .btn-icon-text {
+      width: auto;
+      min-width: 38px;
+      padding: 0 0.6rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    /* Login View */
+    #login-view {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .login-box { width: 100%; max-width: 420px; overflow: hidden; }
+    .login-body { padding: 1.45rem; display: flex; flex-direction: column; gap: 1rem; }
+
+    /* App Shell */
+    #app-view { position: relative; z-index: 2; display: flex; min-height: 100vh; }
+    .sidebar {
+      display: none;
+      width: 248px;
+      flex-shrink: 0;
+      padding: 1.2rem 0.9rem;
+      border-right: 1px solid var(--card-border);
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      flex-direction: column;
+      gap: 0.45rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.68rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 0.85rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background 0.18s, color 0.18s, transform 0.14s;
+      text-align: left;
+    }
+    .nav-btn:hover { background: var(--accent-soft); color: var(--text-main); }
+    .nav-btn:active { transform: scale(0.98); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent-deep), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+    }
+
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-bottom: 5.2rem; }
+
+    /* Crisp Single-Row Mobile Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 60px;
+      padding: 0 0.85rem;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.58rem;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 0.75rem;
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.28), rgba(30, 24, 62, 0.7));
+      border: 1px solid rgba(196, 181, 253, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-text { min-width: 0; flex: 1 1 auto; }
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.42rem;
+      flex-shrink: 0;
+    }
+    .desktop-title { display: none; font-weight: 700; font-size: 1rem; white-space: nowrap; }
+
+    .content { padding: 1rem; max-width: 1200px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+
+    /* Bottom Nav (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: var(--header-bg);
+      border-top: 1px solid var(--card-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-around;
+      padding: 0.42rem 0.25rem calc(0.42rem + env(safe-area-inset-bottom));
+      gap: 0.2rem;
+      overflow-x: auto;
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.18rem;
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0.35rem 0.55rem;
+      border-radius: 0.8rem;
+      min-width: 58px;
+      flex: 1 0 auto;
+      transition: background 0.18s, color 0.18s, transform 0.14s;
+    }
+    .bnav-btn:active { transform: scale(0.94); }
+    .bnav-btn.active { color: var(--lavender); background: var(--accent-soft); }
+
+    @media (min-width: 1024px) {
+      .sidebar { display: flex; }
+      .bottom-nav { display: none; }
+      .main-wrap { padding-bottom: 2rem; }
+      .content { padding: 1.5rem; }
+      .mobile-brand { display: none; }
+      .desktop-title { display: block; }
+      .topbar { padding: 0 1.5rem; }
+    }
+
+    /* Grids & Typography */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card { padding: 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+    .kpi-sub { font-size: 0.75rem; font-weight: 600; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-muted { color: var(--text-muted); }
+
+    .badge { display: inline-flex; align-items: center; padding: 0.2rem 0.58rem; border-radius: 999px; font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-purple { background: var(--accent-soft); color: var(--lavender); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 0.75rem 0.85rem; text-align: left; border-bottom: 1px solid var(--card-border); vertical-align: middle; }
+    th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--accent-soft); }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background 0.16s; }
+    tbody tr:hover { background: rgba(167, 139, 250, 0.05); }
+
+    .desktop-only { display: none; }
+    .mobile-only { display: flex; flex-direction: column; gap: 0.75rem; }
+    @media (min-width: 768px) {
+      .desktop-only { display: block; }
+      .mobile-only { display: none; }
+    }
+
+    .thumb { width: 42px; height: 42px; border-radius: 0.6rem; object-fit: cover; border: 1px solid var(--card-border); cursor: pointer; transition: transform 0.18s; }
+    .thumb:hover { transform: scale(1.08); }
+
+    /* Modal & Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 4, 14, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal { width: 100%; max-width: 540px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 0.95rem 1.2rem; border-bottom: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+    .modal-body { padding: 1.15rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.85rem; }
+    .lightbox-img { max-width: 92vw; max-height: 85vh; border-radius: 1rem; border: 1px solid var(--card-border); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65); }
+
+    /* Segmented Controls */
+    .seg { display: inline-flex; padding: 0.22rem; border-radius: 0.78rem; background: var(--surface-bg); border: 1px solid var(--card-border); gap: 0.2rem; }
+    .seg button { padding: 0.36rem 0.72rem; border-radius: 0.58rem; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); transition: all 0.18s; }
+    .seg button.active { background: linear-gradient(135deg, var(--accent-deep), var(--accent-2)); color: #fff; }
+
+    /* Password Field with Eye Toggle */
+    .pw-wrap { position: relative; width: 100%; }
+    .pw-wrap input { padding-right: 2.6rem; }
+    .pw-eye {
+      position: absolute;
+      right: 0.38rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.55rem;
+      color: var(--text-muted);
+      transition: color 0.16s, background 0.16s;
+    }
+    .pw-eye:hover { color: var(--text-main); background: var(--accent-soft); }
+
+    /* Toast */
+    #toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 90; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
+    .toast {
+      padding: 0.72rem 1rem;
+      border-radius: 0.9rem;
+      background: #1b1734;
+      color: #f8f7ff;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .toast.error { background: #3b0b1e; border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+    .toast.success { border-color: rgba(52, 211, 153, 0.45); }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .flex-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .chip { display: inline-flex; align-items: center; gap: 0.42rem; padding: 0.36rem 0.72rem; border-radius: 0.72rem; background: var(--accent-soft); border: 1px solid var(--card-border); font-size: 0.78rem; font-weight: 500; }
+    .live-box { padding: 0.82rem 1rem; border-radius: 0.9rem; border: 1px solid var(--card-border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    .live-box.profit { background: var(--green-soft); border-color: rgba(52, 211, 153, 0.35); }
+    .live-box.loss { background: var(--red-soft); border-color: rgba(251, 113, 133, 0.35); }
+    .svg-banner { width: 100%; height: 158px; display: block; object-fit: cover; }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Night Sky Background -->
+  <div class="sky-layer" aria-hidden="true">
+    <div id="sky-stars"></div>
+    <div class="sky-cloud cloud-r" style="top:14%;left:6%;width:260px;height:74px;"></div>
+    <div class="sky-cloud cloud-l" style="top:46%;right:4%;width:320px;height:86px;"></div>
+    <div class="sky-cloud cloud-r" style="bottom:12%;left:18%;width:290px;height:78px;"></div>
+    <div class="shooting-star"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- LOGIN VIEW (Clean: no hints, no quick login) -->
+  <div id="login-view">
+    <div class="card login-box stagger s-1">
+      <div id="login-banner"></div>
+      <div class="login-body">
+        <div class="row-between" style="flex-wrap:nowrap;">
+          <div style="min-width:0;">
+            <h1 id="login-shop-name" style="font-size:1.22rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sean Store Manager</h1>
+            <p id="login-subtitle" class="text-muted" style="font-size:0.78rem;">Hệ thống quản lý nội bộ</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="login-lang-btn" class="btn-icon btn-icon-text" title="Language">VI</button>
+            <button id="login-theme-btn" class="btn-icon" title="Theme"></button>
+          </div>
+        </div>
+        <form id="login-form" autocomplete="off" style="display:flex;flex-direction:column;gap:0.82rem;">
+          <div>
+            <label data-i18n="username">Tên đăng nhập</label>
+            <input id="login-username" type="text" required autocomplete="off" />
+          </div>
+          <div>
+            <label data-i18n="password">Mật khẩu</label>
+            <div class="pw-wrap">
+              <input id="login-password" type="password" required autocomplete="off" />
+              <button type="button" class="pw-eye" data-toggle-pw="login-password" aria-label="Hiện/ẩn mật khẩu"></button>
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;margin:0;">
+            <input id="login-remember" type="checkbox" style="width:auto;accent-color:var(--accent);" />
+            <span data-i18n="rememberMe" style="font-size:0.78rem;color:var(--text-muted);">Ghi nhớ đăng nhập</span>
+          </label>
+          <button type="submit" class="btn btn-primary" style="width:100%;padding:0.75rem;" data-i18n="login">Đăng nhập</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="app-view" class="hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div style="display:flex;align-items:center;gap:0.65rem;padding:0 0.35rem 0.95rem;border-bottom:1px solid var(--card-border);margin-bottom:0.45rem;">
+        <div class="brand-icon" id="sidebar-logo"></div>
+        <div class="brand-text">
+          <div id="sidebar-shop-name" class="brand-title">Sean Store Manager</div>
+          <div id="sidebar-user-info" class="brand-sub">Admin</div>
+        </div>
+      </div>
+      <div id="sidebar-nav" style="display:flex;flex-direction:column;gap:0.35rem;flex:1;"></div>
+      <button id="sidebar-logout" class="nav-btn" style="color:var(--red);margin-top:auto;">
+        <span id="sidebar-logout-ico"></span>
+        <span data-i18n="logout">Đăng xuất</span>
+      </button>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="brand mobile-brand">
+          <div class="brand-icon" id="top-logo"></div>
+          <div class="brand-text">
+            <div id="top-shop-name" class="brand-title">Sean Store Manager</div>
+            <div id="top-user-info" class="brand-sub">Admin</div>
+          </div>
+        </div>
+        <div id="top-page-title" class="desktop-title"></div>
+        <div class="topbar-actions">
+          <button id="top-lang-btn" class="btn-icon btn-icon-text" title="Language">VI</button>
+          <button id="top-theme-btn" class="btn-icon" title="Theme"></button>
+          <button id="top-logout-btn" class="btn-icon" style="color:var(--red);" title="Đăng xuất"></button>
+        </div>
+      </header>
+
+      <main id="page-content" class="content"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="bottom-nav" class="bottom-nav"></nav>
+  </div>
+
+  <!-- MODAL ROOT -->
+  <div id="modal-root" class="hidden"></div>
+
+  <!-- LIGHTBOX ROOT -->
+  <div id="lightbox-root" class="hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // INLINE SVG ICONS & BRAND ART
+      // =========================================================================
+      const ICONS = {
+        dashboard: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+        orders: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>',
+        inventory: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+        expenses: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>',
+        settings: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+        logout: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+        sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+        moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+        close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        eye: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+        eyeOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+        logoMark: '<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M23.5 14.5a7 7 0 0 1-8.8-8.8 7.5 7.5 0 1 0 8.8 8.8Z" fill="#fde68a"/><circle cx="10" cy="8" r="1.1" fill="#f8f7ff"/><circle cx="24" cy="7" r="0.9" fill="#c4b5fd"/><path d="M10.5 25c0-3 2-5.5 4.8-5.5 2.7 0 4.6 2.3 4.6 5.5" fill="#121024"/><circle cx="15.3" cy="18.2" r="3" fill="#121024"/><path d="M12.8 16.5l0.6-2.4 1.8 1.8M17.8 16.5l-0.6-2.4-1.8 1.8" fill="#121024"/></svg>'
+      };
+
+      // Build background stars once
+      function initSkyStars() {
+        const container = document.getElementById('sky-stars');
+        const stars = [
+          [8, 12, 2], [16, 28, 1.5], [24, 8, 2.2], [35, 22, 1.4], [48, 10, 1.8],
+          [60, 19, 1.3], [72, 7, 2], [86, 24, 1.6], [92, 12, 1.4], [12, 54, 1.5],
+          [28, 66, 2], [44, 78, 1.4], [64, 58, 1.8], [78, 72, 1.5], [90, 48, 2.1],
+          [6, 84, 1.6], [52, 42, 1.2], [68, 36, 1.5], [38, 52, 1.3], [82, 86, 1.7]
+        ];
+        container.innerHTML = stars.map(([x, y, s], i) =>
+          `<span class="sky-star twinkle" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;--dur:${3 + (i % 4) * 0.8}s;--delay:${(i * 0.35).toFixed(2)}s;"></span>`
+        ).join('');
+      }
+
+      // Detailed Cat sitting on windowsill gazing at crescent moon
+      function moonCatSVG(compact) {
+        const h = compact ? 132 : 162;
+        return `
+        <svg viewBox="0 0 420 160" class="svg-banner" style="height:${h}px;" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="mcAura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72"/>
+              <stop offset="45%" stop-color="#c4b5fd" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="mcSky" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#090814"/>
+              <stop offset="55%" stop-color="#14102b"/>
+              <stop offset="100%" stop-color="#281d4d"/>
+            </linearGradient>
+          </defs>
+          <rect width="420" height="160" fill="url(#mcSky)"/>
+          <circle cx="326" cy="52" r="64" fill="url(#mcAura)" class="moon-aura"/>
+          <path d="M338 28a24 24 0 1 0 12 41 20 20 0 1 1-12-41Z" fill="#fde68a"/>
+          ${[[28,22,1.6],[74,16,2],[134,36,1.3],[192,18,1.7],[244,54,1.2],[54,66,1.4],[118,74,1.1],[386,24,1.7],[394,86,1.2],[170,14,1.5],[278,24,1.2]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f8f7ff" class="twinkle" style="--dur:${2.8+(i%3)*0.9}s;--delay:${i*0.32}s"/>`).join('')}
+          <g class="cloud-r" opacity="0.16"><ellipse cx="118" cy="112" rx="68" ry="15" fill="#c4b5fd"/><ellipse cx="158" cy="106" rx="44" ry="13" fill="#e9d5ff"/></g>
+          <g class="cloud-l" opacity="0.12"><ellipse cx="322" cy="122" rx="70" ry="14" fill="#a78bfa"/><ellipse cx="282" cy="117" rx="38" ry="11" fill="#ddd6fe"/></g>
+          <!-- Windowsill -->
+          <rect x="0" y="136" width="420" height="24" fill="#070511"/>
+          <rect x="0" y="134" width="420" height="2.5" fill="#c4b5fd" opacity="0.38"/>
+          <!-- Cat silhouette -->
+          <g transform="translate(94, 74)">
+            <path class="cat-tail" d="M 18 58 Q -8 55 -10 37 Q -12 23 1 27" fill="none" stroke="#070511" stroke-width="6.5" stroke-linecap="round"/>
+            <ellipse cx="28" cy="46" rx="16.5" ry="20" fill="#070511"/>
+            <circle cx="32" cy="22" r="12" fill="#070511"/>
+            <polygon points="22,16 24,2 32,12" fill="#070511"/>
+            <polygon points="34,12 42,2 43,17" fill="#070511"/>
+            <circle cx="37" cy="20" r="1.7" fill="#fde68a"/>
+            <path d="M 22 31 Q 31 35 40 30" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+        </svg>`;
+      }
+
+      // =========================================================================
+      // STORAGE & SECURITY (SHA-256 + JS fallback)
+      // =========================================================================
+      const KEYS = {
+        users: 'ssm_v5_users',
+        session: 'ssm_v5_session',
+        games: 'ssm_v5_games',
+        orders: 'ssm_v5_orders',
+        inventory: 'ssm_v5_inventory',
+        expenses: 'ssm_v5_expenses',
+        settings: 'ssm_v5_settings'
+      };
+
+      const loadJSON = (k, fb) => {
+        try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+      };
+      const saveJSON = (k, v) => {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { showToast('Bộ nhớ đầy, hãy giảm số ảnh bill!', 'error'); }
+      };
+
+      function fallbackHash(str) {
+        let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return 'fb_' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+      }
+
+      async function hashPassword(pw) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        return fallbackHash(pw);
+      }
+
+      // =========================================================================
+      // STATE (Empty initial data: games=[], orders=[], inventory=[], expenses=[])
+      // =========================================================================
+      const state = {
+        settings: loadJSON(KEYS.settings, { shopName: 'Sean Store Manager', theme: 'dark', lang: 'vi', animations: true }),
+        games: loadJSON(KEYS.games, []),
+        orders: loadJSON(KEYS.orders, []),
+        inventory: loadJSON(KEYS.inventory, []),
+        expenses: loadJSON(KEYS.expenses, []),
+        users: loadJSON(KEYS.users, []),
+        currentUser: (() => {
+          try {
+            return JSON.parse(localStorage.getItem(KEYS.session) || sessionStorage.getItem(KEYS.session) || 'null');
+          } catch (e) { return null; }
+        })(),
+        activeTab: 'dashboard',
+        chartMode: 'day'
+      };
+
+      const I18N = {
+        vi: {
+          dashboard: 'Tổng quan', orders: 'Đơn hàng', inventory: 'Thu mua & Kho',
+          expenses: 'Chi tiêu', settings: 'Cài đặt', logout: 'Đăng xuất',
+          login: 'Đăng nhập', username: 'Tên đăng nhập', password: 'Mật khẩu',
+          rememberMe: 'Ghi nhớ đăng nhập', subtitle: 'Hệ thống quản lý nội bộ',
+          newOrder: 'Nhập đơn mới', editOrder: 'Sửa đơn hàng',
+          itemSale: 'Bán vật phẩm', boosting: 'Cày thuê',
+          today: 'Hôm nay', week: 'Tuần này', month: 'Tháng này', year: 'Năm nay',
+          noData: 'Chưa có dữ liệu'
+        },
+        en: {
+          dashboard: 'Dashboard', orders: 'Orders', inventory: 'Inventory',
+          expenses: 'Expenses', settings: 'Settings', logout: 'Logout',
+          login: 'Sign In', username: 'Username', password: 'Password',
+          rememberMe: 'Remember me', subtitle: 'Internal store management',
+          newOrder: 'New Order', editOrder: 'Edit Order',
+          itemSale: 'Item Sale', boosting: 'Boosting',
+          today: 'Today', week: 'This Week', month: 'This Month', year: 'This Year',
+          noData: 'No data yet'
+        }
+      };
+
+      const tr = (k) => (I18N[state.settings.lang] && I18N[state.settings.lang][k]) || k;
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const todayStr = () => new Date().toISOString().split('T')[0];
+      const daysAgo = (d) => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().split('T')[0]; };
+      const monthsAgo = (m) => { const x = new Date(); x.setMonth(x.getMonth() - m); return x.toISOString().slice(0, 7); };
+      const genId = (p) => `${p}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const fmtVND = (n) => {
+        const v = Number(n) || 0;
+        return (v < 0 ? '-' : '') + Math.abs(v).toLocaleString('vi-VN') + 'đ';
+      };
+
+      function calcOrder(o) {
+        const qty = o.type === 'sale' ? Math.max(1, Number(o.qty) || 1) : 1;
+        const revenue = (Number(o.sellPrice) || 0) * qty;
+        const capital = (Number(o.costPrice) || 0) * qty;
+        const fees = (Number(o.middlemanFee) || 0) + (Number(o.otherFee) || 0);
+        return { revenue, capital, fees, profit: revenue - capital - fees };
+      }
+
+      function showToast(msg, type = 'success') {
+        const wrap = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast ' + type;
+        el.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function compressImage(file, maxSize = 800, quality = 0.78) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxSize || height > maxSize) {
+                if (width > height) { height = Math.round(height * maxSize / width); width = maxSize; }
+                else { width = Math.round(width * maxSize / height); height = maxSize; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width; canvas.height = height;
+              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function bindPasswordToggles(scope) {
+        (scope || document).querySelectorAll('[data-toggle-pw]').forEach(btn => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-pw'));
+          if (!input) return;
+          btn.innerHTML = input.type === 'text' ? ICONS.eyeOff : ICONS.eye;
+          btn.onclick = () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+          };
+        });
+      }
+
+      async function initAuth() {
+        if (!state.users || state.users.length < 2) {
+          const adminHash = await hashPassword('adminus777');
+          const staffHash = await hashPassword('staff123');
+          state.users = [
+            { id: 'u-admin', username: 'Admin', displayName: 'Admin', passwordHash: adminHash, role: 'admin' },
+            { id: 'u-staff', username: 'staff', displayName: 'Staff Sean', passwordHash: staffHash, role: 'staff' }
+          ];
+          saveJSON(KEYS.users, state.users);
+        }
+      }
+
+      // =========================================================================
+      // THEME, HEADER & NAVIGATION
+      // =========================================================================
+      function applyTheme() {
+        document.documentElement.className = state.settings.theme === 'light' ? 'light' : 'dark';
+        document.body.classList.toggle('no-anim', !state.settings.animations);
+        const icon = state.settings.theme === 'dark' ? ICONS.sun : ICONS.moon;
+        document.getElementById('login-theme-btn').innerHTML = icon;
+        document.getElementById('top-theme-btn').innerHTML = icon;
+        const lang = state.settings.lang.toUpperCase();
+        document.getElementById('login-lang-btn').textContent = lang;
+        document.getElementById('top-lang-btn').textContent = lang;
+        document.getElementById('login-shop-name').textContent = state.settings.shopName;
+        document.getElementById('sidebar-shop-name').textContent = state.settings.shopName;
+        document.getElementById('top-shop-name').textContent = state.settings.shopName;
+        document.getElementById('login-subtitle').textContent = tr('subtitle');
+        document.getElementById('top-logout-btn').innerHTML = ICONS.logout;
+        document.getElementById('sidebar-logout-ico').innerHTML = ICONS.logout;
+        document.getElementById('top-logo').innerHTML = ICONS.logoMark;
+        document.getElementById('sidebar-logo').innerHTML = ICONS.logoMark;
+        document.getElementById('login-banner').innerHTML = moonCatSVG(false);
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.getAttribute('data-i18n')); });
+      }
+
+      function renderAll() {
+        applyTheme();
+        const loginView = document.getElementById('login-view');
+        const appView = document.getElementById('app-view');
+        if (!state.currentUser) {
+          loginView.classList.remove('hidden');
+          appView.classList.add('hidden');
+          return;
+        }
+        loginView.classList.add('hidden');
+        appView.classList.remove('hidden');
+
+        const isAdmin = state.currentUser.role === 'admin';
+        const roleTxt = `${state.currentUser.displayName} • ${isAdmin ? 'ADMIN' : 'STAFF'}`;
+        document.getElementById('sidebar-user-info').textContent = roleTxt;
+        document.getElementById('top-user-info').textContent = roleTxt;
+
+        const nav = isAdmin
+          ? [
+              { id: 'dashboard', label: tr('dashboard'), icon: ICONS.dashboard },
+              { id: 'orders', label: tr('orders'), icon: ICONS.orders },
+              { id: 'inventory', label: tr('inventory'), icon: ICONS.inventory },
+              { id: 'expenses', label: tr('expenses'), icon: ICONS.expenses },
+              { id: 'settings', label: tr('settings'), icon: ICONS.settings }
+            ]
+          : [
+              { id: 'orders', label: tr('orders'), icon: ICONS.orders },
+              { id: 'settings', label: tr('settings'), icon: ICONS.settings }
+            ];
+
+        if (!nav.some(n => n.id === state.activeTab)) state.activeTab = nav[0].id;
+        document.getElementById('top-page-title').textContent = nav.find(n => n.id === state.activeTab).label;
+
+        document.getElementById('sidebar-nav').innerHTML = nav.map(n =>
+          `<button class="nav-btn ${state.activeTab === n.id ? 'active' : ''}" data-tab="${n.id}">${n.icon}<span>${n.label}</span></button>`
+        ).join('');
+        document.getElementById('bottom-nav').innerHTML = nav.map(n =>
+          `<button class="bnav-btn ${state.activeTab === n.id ? 'active' : ''}" data-tab="${n.id}">${n.icon}<span>${n.label}</span></button>`
+        ).join('');
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.onclick = () => { state.activeTab = btn.getAttribute('data-tab'); renderAll(); };
+        });
+
+        const root = document.getElementById('page-content');
+        if (state.activeTab === 'dashboard' && isAdmin) renderDashboard(root);
+        else if (state.activeTab === 'orders') renderOrders(root);
+        else if (state.activeTab === 'inventory' && isAdmin) renderInventory(root);
+        else if (state.activeTab === 'expenses' && isAdmin) renderExpenses(root);
+        else if (state.activeTab === 'settings') renderSettings(root);
+      }
+
+      // =========================================================================
+      // DASHBOARD (ADMIN ONLY — EMPTY STATE WHEN NO DATA)
+      // =========================================================================
+      function renderDashboard(root) {
+        if (state.orders.length === 0 && state.games.length === 0 && state.expenses.length === 0) {
+          root.innerHTML = `
+            <div class="card stagger s-1" style="overflow:hidden;">
+              ${moonCatSVG(false)}
+              <div style="padding:2rem 1.25rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:0.85rem;">
+                <div class="float-soft" style="font-size:2.1rem;line-height:1;">🌙✨</div>
+                <h2 style="font-size:1.25rem;font-weight:800;">Chưa có dữ liệu doanh thu</h2>
+                <p class="text-muted" style="max-width:420px;font-size:0.86rem;">
+                  Trang quản lý đang trống. Hãy thêm game đầu tiên hoặc nhập bill/đơn hàng để hệ thống tự động tính lời lãi và vẽ biểu đồ.
+                </p>
+                <div class="flex-row" style="justify-content:center;margin-top:0.25rem;">
+                  <button id="empty-add-game" class="btn btn-soft">${ICONS.plus} Thêm Game</button>
+                  <button id="empty-add-order" class="btn btn-primary">${ICONS.plus} Nhập đơn đầu tiên</button>
+                </div>
+              </div>
+            </div>
+          `;
+          document.getElementById('empty-add-game').onclick = () => { state.activeTab = 'settings'; renderAll(); };
+          document.getElementById('empty-add-order').onclick = () => { openOrderModal(null); };
+          return;
+        }
+
+        const today = todayStr(), weekAgo = daysAgo(7), monthP = today.slice(0, 7), yearP = today.slice(0, 4);
+        const active = state.orders.filter(o => o.status !== 'Đã hủy');
+        let tR = 0, tP = 0, wR = 0, wP = 0, mR = 0, mP = 0, yR = 0, yP = 0, totR = 0, totCap = 0, grossP = 0;
+        let done = 0, proc = 0, canc = 0;
+        state.orders.forEach(o => {
+          if (o.status === 'Hoàn thành') done++;
+          else if (o.status === 'Đã hủy') canc++;
+          else proc++;
+        });
+        active.forEach(o => {
+          const m = calcOrder(o);
+          totR += m.revenue; totCap += m.capital; grossP += m.profit;
+          if (o.date === today) { tR += m.revenue; tP += m.profit; }
+          if (o.date >= weekAgo) { wR += m.revenue; wP += m.profit; }
+          if ((o.date || '').startsWith(monthP)) { mR += m.revenue; mP += m.profit; }
+          if ((o.date || '').startsWith(yearP)) { yR += m.revenue; yP += m.profit; }
+        });
+        const totExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const netP = grossP - totExp;
+
+        let buckets = [];
+        if (state.chartMode === 'day') {
+          for (let i = 6; i >= 0; i--) {
+            const d = daysAgo(i);
+            const list = active.filter(o => o.date === d);
+            buckets.push({ label: d.slice(5), rev: list.reduce((s, o) => s + calcOrder(o).revenue, 0), prof: list.reduce((s, o) => s + calcOrder(o).profit, 0) });
+          }
+        } else if (state.chartMode === 'month') {
+          for (let i = 5; i >= 0; i--) {
+            const m = monthsAgo(i);
+            const list = active.filter(o => (o.date || '').startsWith(m));
+            buckets.push({ label: m.slice(5) + '/' + m.slice(2, 4), rev: list.reduce((s, o) => s + calcOrder(o).revenue, 0), prof: list.reduce((s, o) => s + calcOrder(o).profit, 0) });
+          }
+        } else {
+          const curY = new Date().getFullYear();
+          const ys = Array.from(new Set([String(curY - 1), String(curY), ...active.map(o => (o.date || '').slice(0, 4)).filter(Boolean)])).sort();
+          buckets = ys.map(y => {
+            const list = active.filter(o => (o.date || '').startsWith(y));
+            return { label: y, rev: list.reduce((s, o) => s + calcOrder(o).revenue, 0), prof: list.reduce((s, o) => s + calcOrder(o).profit, 0) };
+          });
+        }
+        const maxVal = Math.max(1000, ...buckets.map(b => Math.max(b.rev, Math.abs(b.prof))));
+        const chartW = 560, chartH = 190, barW = Math.min(26, Math.floor(chartW / (buckets.length * 3.2)));
+        const svgBars = buckets.map((b, i) => {
+          const gx = (i + 0.5) * (chartW / buckets.length);
+          const hRev = Math.max(2, Math.round((b.rev / maxVal) * 135));
+          const hProf = Math.max(2, Math.round((Math.max(0, b.prof) / maxVal) * 135));
+          return `
+            <rect x="${gx - barW - 2}" y="${158 - hRev}" width="${barW}" height="${hRev}" rx="4" fill="#a78bfa"/>
+            <rect x="${gx + 2}" y="${158 - hProf}" width="${barW}" height="${hProf}" rx="4" fill="#34d399"/>
+            <text x="${gx}" y="176" text-anchor="middle" fill="#aba3d1" font-size="11">${esc(b.label)}</text>
+          `;
+        }).join('');
+
+        root.innerHTML = `
+          <div class="card stagger s-1" style="overflow:hidden;position:relative;">
+            ${moonCatSVG(true)}
+            <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,8,20,0.84) 0%,rgba(18,16,36,0.22) 100%);display:flex;align-items:center;padding:1rem 1.25rem;">
+              <div>
+                <div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:#c4b5fd;font-weight:700;">${esc(state.settings.shopName)}</div>
+                <div style="font-size:1.2rem;font-weight:800;color:#fff;">${tr('dashboard')}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-4 stagger s-2">
+            <div class="card card-hover kpi-card"><span class="kpi-label">${tr('today')}</span><span class="kpi-val">${fmtVND(tR)}</span><span class="kpi-sub ${tP>=0?'text-green':'text-red'}">${tP>=0?'+':''}${fmtVND(tP)}</span></div>
+            <div class="card card-hover kpi-card"><span class="kpi-label">${tr('week')}</span><span class="kpi-val">${fmtVND(wR)}</span><span class="kpi-sub ${wP>=0?'text-green':'text-red'}">${wP>=0?'+':''}${fmtVND(wP)}</span></div>
+            <div class="card card-hover kpi-card"><span class="kpi-label">${tr('month')}</span><span class="kpi-val">${fmtVND(mR)}</span><span class="kpi-sub ${mP>=0?'text-green':'text-red'}">${mP>=0?'+':''}${fmtVND(mP)}</span></div>
+            <div class="card card-hover kpi-card"><span class="kpi-label">${tr('year')}</span><span class="kpi-val">${fmtVND(yR)}</span><span class="kpi-sub ${yP>=0?'text-green':'text-red'}">${yP>=0?'+':''}${fmtVND(yP)}</span></div>
+          </div>
+
+          <div class="grid-4 stagger s-3">
+            <div class="card card-hover kpi-card"><span class="kpi-label">Lợi nhuận thực tế</span><span class="kpi-val ${netP>=0?'text-green':'text-red'}">${netP>=0?'+':''}${fmtVND(netP)}</span><span class="kpi-sub text-muted">Thu: ${fmtVND(totR)}</span></div>
+            <div class="card card-hover kpi-card"><span class="kpi-label">Tiền vốn</span><span class="kpi-val text-amber">${fmtVND(totCap)}</span><span class="kpi-sub text-muted">Chi shop: ${fmtVND(totExp)}</span></div>
+            <div class="card card-hover kpi-card"><span class="kpi-label">Hoàn thành</span><span class="kpi-val text-green">${done}</span><span class="kpi-sub text-muted">Đang xử lý: ${proc}</span></div>
+            <div class="card card-hover kpi-card"><span class="kpi-label">Đã hủy</span><span class="kpi-val text-red">${canc}</span><span class="kpi-sub text-muted">Tổng đơn: ${state.orders.length}</span></div>
+          </div>
+
+          <div class="card stagger s-4" style="padding:1.15rem;">
+            <div class="row-between" style="margin-bottom:0.8rem;">
+              <div style="font-weight:700;font-size:0.95rem;">Biểu đồ Doanh thu & Lợi nhuận</div>
+              <div class="seg">
+                <button data-cm="day" class="${state.chartMode==='day'?'active':''}">Ngày</button>
+                <button data-cm="month" class="${state.chartMode==='month'?'active':''}">Tháng</button>
+                <button data-cm="year" class="${state.chartMode==='year'?'active':''}">Năm</button>
+              </div>
+            </div>
+            <div style="width:100%;overflow-x:auto;">
+              <svg viewBox="0 0 ${chartW} ${chartH}" style="width:100%;min-width:320px;height:auto;">
+                <line x1="0" y1="158" x2="${chartW}" y2="158" stroke="rgba(196,181,253,0.22)" stroke-width="1"/>
+                ${svgBars}
+              </svg>
+            </div>
+            <div class="flex-row" style="margin-top:0.5rem;font-size:0.74rem;color:var(--text-muted);">
+              <span style="display:inline-flex;align-items:center;gap:0.35rem;"><i style="width:10px;height:10px;border-radius:3px;background:#a78bfa;display:inline-block;"></i> Doanh thu</span>
+              <span style="display:inline-flex;align-items:center;gap:0.35rem;"><i style="width:10px;height:10px;border-radius:3px;background:#34d399;display:inline-block;"></i> Lợi nhuận</span>
+            </div>
+          </div>
+        `;
+
+        root.querySelectorAll('[data-cm]').forEach(btn => {
+          btn.onclick = () => { state.chartMode = btn.getAttribute('data-cm'); renderDashboard(root); };
+        });
+      }
+
+      // =========================================================================
+      // ORDERS (ADMIN + STAFF — NO CUSTOMER NAME, WITH PROOF IMAGE)
+      // =========================================================================
+      function renderOrders(root) {
+        const isAdmin = state.currentUser.role === 'admin';
+        const baseOrders = isAdmin ? state.orders : state.orders.filter(o => o.createdBy === state.currentUser.username);
+        const todayCount = baseOrders.filter(o => o.date === todayStr()).length;
+        const monthCount = baseOrders.filter(o => (o.date || '').startsWith(todayStr().slice(0, 7))).length;
+
+        root.innerHTML = `
+          ${!isAdmin ? `
+            <div class="grid-2 stagger s-1">
+              <div class="card kpi-card"><span class="kpi-label">Đơn hôm nay</span><span class="kpi-val" style="color:var(--lavender);">${todayCount}</span></div>
+              <div class="card kpi-card"><span class="kpi-label">Đơn tháng này</span><span class="kpi-val text-green">${monthCount}</span></div>
+            </div>
+          ` : ''}
+
+          <div class="card row-between stagger s-2" style="padding:0.85rem 1rem;">
+            <input id="ord-search" placeholder="Tìm mã đơn, game, vật phẩm..." style="max-width:280px;"/>
+            <button id="btn-add-order" class="btn btn-primary">${ICONS.plus} ${tr('newOrder')}</button>
+          </div>
+
+          <div class="card desktop-only table-wrap stagger s-3">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã / Ngày</th><th>Game / Loại</th><th>Nội dung</th>
+                  <th>Ảnh Bill</th><th>Doanh thu</th><th>Lời / Lỗ</th><th>Trạng thái</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="ord-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="ord-mobile" class="mobile-only stagger s-3"></div>
+        `;
+
+        function drawRows(q = '') {
+          const filtered = baseOrders.filter(o => `${o.id} ${o.game} ${o.name} ${o.note || ''}`.toLowerCase().includes(q.toLowerCase()));
+          const tbody = document.getElementById('ord-tbody');
+          const mob = document.getElementById('ord-mobile');
+
+          if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;" class="text-muted">${tr('noData')}</td></tr>`;
+            mob.innerHTML = `<div class="card" style="padding:1.5rem;text-align:center;" class="text-muted">${tr('noData')}</div>`;
+            return;
+          }
+
+          tbody.innerHTML = filtered.map(o => {
+            const m = calcOrder(o);
+            const canc = o.status === 'Đã hủy';
+            return `
+              <tr style="${canc ? 'opacity:0.5;' : ''}">
+                <td><b>${esc(o.id)}</b><div class="text-muted" style="font-size:0.72rem;">${esc(o.date)}</div></td>
+                <td><div style="color:var(--lavender);font-weight:600;">${esc(o.game)}</div><div class="text-muted" style="font-size:0.72rem;">${o.type === 'sale' ? tr('itemSale') : tr('boosting')}</div></td>
+                <td><div>${esc(o.name)}${o.type === 'sale' ? ` (x${o.qty})` : ''}</div>${o.note ? `<div class="text-muted" style="font-size:0.72rem;">${esc(o.note)}</div>` : ''}</td>
+                <td>${o.proofImage ? `<img src="${o.proofImage}" class="thumb" data-lb="${esc(o.id)}" alt="Bill"/>` : '<span class="text-muted">—</span>'}</td>
+                <td><b>${fmtVND(m.revenue)}</b></td>
+                <td class="${canc ? 'text-muted' : m.profit >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${canc ? '—' : (m.profit >= 0 ? '+' : '') + fmtVND(m.profit)}</td>
+                <td><span class="badge ${o.paymentStatus==='Đã thanh toán'?'badge-green':'badge-amber'}">${esc(o.status)}</span></td>
+                <td style="white-space:nowrap;">
+                  <button class="btn-icon" style="width:30px;height:30px;" data-edit="${esc(o.id)}">${ICONS.edit}</button>
+                  ${isAdmin ? `<button class="btn-icon" style="width:30px;height:30px;color:var(--red);" data-del="${esc(o.id)}">${ICONS.trash}</button>` : ''}
+                </td>
+              </tr>`;
+          }).join('');
+
+          mob.innerHTML = filtered.map(o => {
+            const m = calcOrder(o);
+            const canc = o.status === 'Đã hủy';
+            return `
+              <div class="card" style="padding:0.95rem;display:flex;flex-direction:column;gap:0.55rem;${canc ? 'opacity:0.55;' : ''}">
+                <div class="row-between" style="flex-wrap:nowrap;align-items:flex-start;">
+                  <div style="min-width:0;">
+                    <div class="text-muted" style="font-size:0.7rem;">${esc(o.id)} • ${esc(o.date)}</div>
+                    <div style="font-weight:700;font-size:0.92rem;">${esc(o.name)}${o.type === 'sale' ? ` (x${o.qty})` : ''}</div>
+                    <div style="font-size:0.75rem;color:var(--lavender);">${esc(o.game)} • ${o.type === 'sale' ? tr('itemSale') : tr('boosting')}</div>
+                  </div>
+                  ${o.proofImage ? `<img src="${o.proofImage}" class="thumb" data-lb="${esc(o.id)}" alt="Bill"/>` : `<span class="badge ${o.paymentStatus==='Đã thanh toán'?'badge-green':'badge-amber'}">${esc(o.status)}</span>`}
+                </div>
+                <div class="row-between" style="border-top:1px solid var(--card-border);padding-top:0.5rem;font-size:0.8rem;">
+                  <span>Thu: <b>${fmtVND(m.revenue)}</b></span>
+                  <span class="${canc ? 'text-muted' : m.profit >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${canc ? '—' : (m.profit >= 0 ? '+' : '') + fmtVND(m.profit)}</span>
+                  <div class="flex-row" style="gap:0.3rem;">
+                    <button class="btn-icon" style="width:30px;height:30px;" data-edit="${esc(o.id)}">${ICONS.edit}</button>
+                    ${isAdmin ? `<button class="btn-icon" style="width:30px;height:30px;color:var(--red);" data-del="${esc(o.id)}">${ICONS.trash}</button>` : ''}
+                  </div>
+                </div>
+              </div>`;
+          }).join('');
+
+          root.querySelectorAll('[data-edit]').forEach(b => {
+            b.onclick = () => {
+              const ord = state.orders.find(x => x.id === b.getAttribute('data-edit'));
+              if (ord) openOrderModal(ord);
+            };
+          });
+          root.querySelectorAll('[data-del]').forEach(b => {
+            b.onclick = () => {
+              const id = b.getAttribute('data-del');
+              state.orders = state.orders.filter(x => x.id !== id);
+              saveJSON(KEYS.orders, state.orders);
+              showToast('Đã xóa đơn hàng!');
+              drawRows(document.getElementById('ord-search').value);
+            };
+          });
+          root.querySelectorAll('[data-lb]').forEach(img => {
+            img.onclick = () => {
+              const ord = state.orders.find(x => x.id === img.getAttribute('data-lb'));
+              if (ord && ord.proofImage) openLightbox(ord.proofImage);
+            };
+          });
+        }
+
+        document.getElementById('ord-search').oninput = (e) => drawRows(e.target.value);
+        document.getElementById('btn-add-order').onclick = () => openOrderModal(null);
+        drawRows('');
+      }
+
+      // =========================================================================
+      // ORDER MODAL (NO CUSTOMER NAME, UNIT SELECTOR, LIVE PROFIT, PROOF IMAGE)
+      // =========================================================================
+      function openOrderModal(editing) {
+        let proofImg = editing ? (editing.proofImage || '') : '';
+        let ordType = editing ? editing.type : 'sale';
+        let unitMult = 1;
+
+        const modalRoot = document.getElementById('modal-root');
+        modalRoot.classList.remove('hidden');
+
+        function renderModal() {
+          const isSale = ordType === 'sale';
+          const statusOpts = isSale
+            ? ['Đang xử lý', 'Hoàn thành', 'Đã hủy']
+            : ['Chờ nhận', 'Đang xử lý', 'Tạm dừng', 'Chờ xác nhận', 'Hoàn thành', 'Đã hủy'];
+
+          modalRoot.innerHTML = `
+            <div class="modal-backdrop">
+              <div class="card modal">
+                <div class="modal-head">
+                  <span>${editing ? tr('editOrder') : tr('newOrder')}</span>
+                  <button id="m-close" class="btn-icon" style="width:32px;height:32px;">${ICONS.close}</button>
+                </div>
+                <form id="m-form" class="modal-body">
+                  <div class="seg" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+                    <button type="button" id="m-type-sale" class="${isSale?'active':''}">${tr('itemSale')}</button>
+                    <button type="button" id="m-type-boost" class="${!isSale?'active':''}">${tr('boosting')}</button>
+                  </div>
+
+                  <div>
+                    <label>Game *</label>
+                    ${state.games.length === 0 ? `
+                      <div style="display:flex;gap:0.45rem;">
+                        <input id="m-inline-game" placeholder="Nhập tên game mới để thêm nhanh..."/>
+                        <button type="button" id="m-inline-add" class="btn btn-primary btn-sm">+ Thêm</button>
+                      </div>
+                    ` : `
+                      <select id="m-game">
+                        ${state.games.map(g => `<option value="${esc(g)}" ${(editing&&editing.game===g)?'selected':''}>${esc(g)}</option>`).join('')}
+                      </select>
+                    `}
+                  </div>
+
+                  <div class="grid-2">
+                    <div><label>${isSale ? 'Tên vật phẩm *' : 'Tên dịch vụ *'}</label><input id="m-name" required value="${esc(editing ? editing.name : '')}"/></div>
+                    <div><label>Ngày</label><input id="m-date" type="date" value="${esc(editing ? editing.date : todayStr())}"/></div>
+                  </div>
+
+                  <div class="row-between">
+                    <span class="text-muted" style="font-size:0.74rem;">Đơn vị nhập tiền nhanh:</span>
+                    <div class="seg">
+                      <button type="button" data-u="1" class="${unitMult===1?'active':''}">VNĐ</button>
+                      <button type="button" data-u="1000" class="${unitMult===1000?'active':''}">k</button>
+                      <button type="button" data-u="1000000" class="${unitMult===1000000?'active':''}">triệu</button>
+                    </div>
+                  </div>
+
+                  <div class="grid-2">
+                    ${isSale ? `<div><label>Số lượng</label><input id="m-qty" type="number" min="1" value="${editing ? editing.qty : 1}"/></div>` : ''}
+                    <div><label>${isSale ? 'Giá vốn (1 cái)' : 'Tiền trả staff'}</label><input id="m-cost" type="number" step="any" value="${editing ? (editing.costPrice / unitMult) : ''}"/></div>
+                    <div><label>${isSale ? 'Giá bán (1 cái)' : 'Giá nhận đơn'}</label><input id="m-sell" type="number" step="any" value="${editing ? (editing.sellPrice / unitMult) : ''}"/></div>
+                    <div><label>Phí trung gian</label><input id="m-mid" type="number" step="any" value="${editing ? (editing.middlemanFee / unitMult) : 0}"/></div>
+                    <div><label>Chi phí khác</label><input id="m-oth" type="number" step="any" value="${editing ? (editing.otherFee / unitMult) : 0}"/></div>
+                  </div>
+
+                  <div class="grid-2">
+                    <div>
+                      <label>Trạng thái đơn</label>
+                      <select id="m-status">${statusOpts.map(s => `<option value="${s}" ${(editing&&editing.status===s)?'selected':''}>${s}</option>`).join('')}</select>
+                    </div>
+                    <div>
+                      <label>Thanh toán</label>
+                      <select id="m-pay">
+                        <option value="Đã thanh toán" ${(editing&&editing.paymentStatus==='Đã thanh toán')?'selected':''}>Đã thanh toán</option>
+                        <option value="Chưa thanh toán" ${(editing&&editing.paymentStatus==='Chưa thanh toán')?'selected':''}>Chưa thanh toán</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label>Ghi chú (Không lưu mật khẩu game của khách)</label>
+                    <input id="m-note" value="${esc(editing ? editing.note : '')}"/>
+                  </div>
+
+                  <div style="padding:0.75rem;border-radius:0.85rem;border:1px solid var(--card-border);background:var(--surface-bg);">
+                    <div class="row-between" style="margin-bottom:0.4rem;">
+                      <label style="margin:0;font-weight:600;">Ảnh xong đơn / Bill</label>
+                      ${proofImg ? `<button type="button" id="m-rm-img" style="font-size:0.72rem;color:var(--red);font-weight:600;">Xóa ảnh</button>` : ''}
+                    </div>
+                    <input id="m-file" type="file" accept="image/*" style="font-size:0.76rem;padding:0.4rem;"/>
+                    ${proofImg ? `<img id="m-preview" src="${proofImg}" style="margin-top:0.5rem;height:96px;border-radius:0.65rem;border:1px solid var(--card-border);object-fit:cover;cursor:pointer;"/>` : ''}
+                  </div>
+
+                  <div id="m-live" class="live-box profit">
+                    <span id="m-live-rev" style="font-size:0.78rem;">Thu: 0đ</span>
+                    <span id="m-live-prof" style="font-weight:800;font-size:0.95rem;">Lời: +0đ</span>
+                  </div>
+
+                  <div class="flex-row" style="justify-content:flex-end;">
+                    <button type="button" id="m-cancel" class="btn btn-soft">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu đơn hàng</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          `;
+
+          const close = () => { modalRoot.classList.add('hidden'); modalRoot.innerHTML = ''; };
+          document.getElementById('m-close').onclick = close;
+          document.getElementById('m-cancel').onclick = close;
+          document.getElementById('m-type-sale').onclick = () => { ordType = 'sale'; renderModal(); };
+          document.getElementById('m-type-boost').onclick = () => { ordType = 'boosting'; renderModal(); };
+
+          const inlineBtn = document.getElementById('m-inline-add');
+          if (inlineBtn) {
+            inlineBtn.onclick = () => {
+              const v = document.getElementById('m-inline-game').value.trim();
+              if (!v) return;
+              if (!state.games.includes(v)) { state.games.push(v); saveJSON(KEYS.games, state.games); }
+              showToast('Đã thêm game: ' + v);
+              renderModal();
+            };
+          }
+
+          modalRoot.querySelectorAll('[data-u]').forEach(b => {
+            b.onclick = () => {
+              unitMult = Number(b.getAttribute('data-u'));
+              updateLive();
+              modalRoot.querySelectorAll('[data-u]').forEach(x => x.classList.remove('active'));
+              b.classList.add('active');
+            };
+          });
+
+          const rmImg = document.getElementById('m-rm-img');
+          if (rmImg) rmImg.onclick = () => { proofImg = ''; renderModal(); };
+          const prev = document.getElementById('m-preview');
+          if (prev) prev.onclick = () => openLightbox(proofImg);
+
+          document.getElementById('m-file').onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              proofImg = await compressImage(file);
+              showToast('Đã tải ảnh xong đơn!');
+              renderModal();
+            } catch (err) {
+              showToast('Không thể đọc ảnh!', 'error');
+            }
+          };
+
+          function getVals() {
+            return {
+              type: ordType,
+              qty: isSale ? Math.max(1, Number(document.getElementById('m-qty').value) || 1) : 1,
+              costPrice: (Number(document.getElementById('m-cost').value) || 0) * unitMult,
+              sellPrice: (Number(document.getElementById('m-sell').value) || 0) * unitMult,
+              middlemanFee: (Number(document.getElementById('m-mid').value) || 0) * unitMult,
+              otherFee: (Number(document.getElementById('m-oth').value) || 0) * unitMult
+            };
+          }
+          function updateLive() {
+            const m = calcOrder(getVals());
+            const box = document.getElementById('m-live');
+            box.className = 'live-box ' + (m.profit >= 0 ? 'profit' : 'loss');
+            document.getElementById('m-live-rev').textContent = 'Thu: ' + fmtVND(m.revenue);
+            const pf = document.getElementById('m-live-prof');
+            pf.textContent = (m.profit >= 0 ? 'Lời: +' : 'Lỗ: ') + fmtVND(m.profit);
+            pf.className = m.profit >= 0 ? 'text-green' : 'text-red';
+          }
+          ['m-qty', 'm-cost', 'm-sell', 'm-mid', 'm-oth'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.oninput = updateLive;
+          });
+          updateLive();
+
+          document.getElementById('m-form').onsubmit = (e) => {
+            e.preventDefault();
+            const gSel = document.getElementById('m-game');
+            const gInline = document.getElementById('m-inline-game');
+            const game = gSel ? gSel.value : (gInline ? gInline.value.trim() : '');
+            if (!game) { showToast('Vui lòng thêm/chọn Game!', 'error'); return; }
+            if (!state.games.includes(game)) { state.games.push(game); saveJSON(KEYS.games, state.games); }
+
+            const vals = getVals();
+            const record = {
+              ...vals,
+              id: editing ? editing.id : genId(ordType === 'sale' ? 'ORD' : 'BST'),
+              game,
+              name: document.getElementById('m-name').value.trim(),
+              date: document.getElementById('m-date').value || todayStr(),
+              status: document.getElementById('m-status').value,
+              paymentStatus: document.getElementById('m-pay').value,
+              note: document.getElementById('m-note').value.trim(),
+              proofImage: proofImg,
+              createdBy: editing ? editing.createdBy : state.currentUser.username
+            };
+
+            if (editing) {
+              state.orders = state.orders.map(o => o.id === editing.id ? record : o);
+              showToast('Đã cập nhật đơn hàng!');
+            } else {
+              state.orders.unshift(record);
+              showToast('Đã thêm đơn hàng mới!');
+            }
+            saveJSON(KEYS.orders, state.orders);
+            close();
+            renderAll();
+          };
+        }
+
+        renderModal();
+      }
+
+      function openLightbox(src) {
+        const root = document.getElementById('lightbox-root');
+        root.classList.remove('hidden');
+        root.innerHTML = `<div class="modal-backdrop" id="lb-close" style="background:rgba(0,0,0,0.9);"><img src="${src}" class="lightbox-img" onclick="event.stopPropagation()"/></div>`;
+        document.getElementById('lb-close').onclick = () => { root.classList.add('hidden'); root.innerHTML = ''; };
+      }
+
+      // =========================================================================
+      // INVENTORY (ADMIN)
+      // =========================================================================
+      function renderInventory(root) {
+        const totalStock = state.inventory.filter(i => i.status === 'Còn tồn').reduce((s, i) => s + i.qty * i.buyPrice, 0);
+        root.innerHTML = `
+          <div class="card row-between stagger s-1" style="padding:1rem;">
+            <div><div style="font-weight:700;font-size:1rem;">Thu mua & Kho</div><div class="text-muted" style="font-size:0.75rem;">Tổng vốn đang tồn kho</div></div>
+            <div class="text-amber" style="font-size:1.15rem;font-weight:800;">${fmtVND(totalStock)}</div>
+          </div>
+          <form id="inv-form" class="card grid-3 stagger s-2" style="padding:1rem;">
+            <input id="inv-seller" placeholder="Người bán"/>
+            <input id="inv-game" placeholder="Game" value="${esc(state.games[0] || '')}"/>
+            <input id="inv-item" required placeholder="Tên vật phẩm *"/>
+            <input id="inv-qty" type="number" min="1" value="1" placeholder="Số lượng"/>
+            <input id="inv-price" type="number" required placeholder="Giá thu mua / cái"/>
+            <button type="submit" class="btn btn-primary">${ICONS.plus} Nhập kho</button>
+          </form>
+          <div class="grid-3 stagger s-3">
+            ${state.inventory.length === 0 ? `<div class="card" style="padding:1.5rem;text-align:center;" class="text-muted">${tr('noData')}</div>` :
+              state.inventory.map(item => `
+                <div class="card card-hover" style="padding:0.95rem;display:flex;flex-direction:column;gap:0.45rem;">
+                  <div class="row-between">
+                    <div>
+                      <div style="font-size:0.72rem;color:var(--lavender);font-weight:600;">${esc(item.game)}</div>
+                      <div style="font-weight:700;">${esc(item.item)} (x${item.qty})</div>
+                      <div class="text-muted" style="font-size:0.72rem;">${esc(item.seller || '—')} • ${esc(item.date)}</div>
+                    </div>
+                    <button class="badge ${item.status==='Còn tồn'?'badge-green':'badge-amber'}" data-inv-tog="${esc(item.id)}">${esc(item.status)}</button>
+                  </div>
+                  <div class="row-between" style="border-top:1px solid var(--card-border);padding-top:0.45rem;font-size:0.78rem;">
+                    <span>Tổng vốn: <b>${fmtVND(item.qty * item.buyPrice)}</b></span>
+                    <button style="color:var(--red);" data-inv-del="${esc(item.id)}">${ICONS.trash}</button>
+                  </div>
+                </div>`).join('')}
+          </div>`;
+
+        document.getElementById('inv-form').onsubmit = (e) => {
+          e.preventDefault();
+          state.inventory.unshift({
+            id: genId('INV'),
+            seller: document.getElementById('inv-seller').value.trim(),
+            game: document.getElementById('inv-game').value.trim() || 'Chung',
+            item: document.getElementById('inv-item').value.trim(),
+            qty: Math.max(1, Number(document.getElementById('inv-qty').value) || 1),
+            buyPrice: Number(document.getElementById('inv-price').value) || 0,
+            date: todayStr(),
+            status: 'Còn tồn'
+          });
+          saveJSON(KEYS.inventory, state.inventory);
+          showToast('Đã thêm vào kho!');
+          renderInventory(root);
+        };
+        root.querySelectorAll('[data-inv-tog]').forEach(b => {
+          b.onclick = () => {
+            const id = b.getAttribute('data-inv-tog');
+            state.inventory = state.inventory.map(x => x.id === id ? { ...x, status: x.status === 'Còn tồn' ? 'Đã bán' : 'Còn tồn' } : x);
+            saveJSON(KEYS.inventory, state.inventory);
+            renderInventory(root);
+          };
+        });
+        root.querySelectorAll('[data-inv-del]').forEach(b => {
+          b.onclick = () => {
+            state.inventory = state.inventory.filter(x => x.id !== b.getAttribute('data-inv-del'));
+            saveJSON(KEYS.inventory, state.inventory);
+            renderInventory(root);
+          };
+        });
+      }
+
+      // =========================================================================
+      // EXPENSES (ADMIN)
+      // =========================================================================
+      function renderExpenses(root) {
+        const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        root.innerHTML = `
+          <div class="card row-between stagger s-1" style="padding:1rem;">
+            <div><div style="font-weight:700;font-size:1rem;">Chi tiêu Shop</div><div class="text-muted" style="font-size:0.75rem;">Tách riêng với phí trong từng đơn</div></div>
+            <div class="text-red" style="font-size:1.15rem;font-weight:800;">-${fmtVND(total)}</div>
+          </div>
+          <form id="exp-form" class="card grid-4 stagger s-2" style="padding:1rem;">
+            <select id="exp-cat"><option>Nhập hàng</option><option>Thuê staff</option><option>Quảng cáo</option><option>Phí web</option><option>Phí giao dịch</option><option>Khác</option></select>
+            <input id="exp-title" required placeholder="Nội dung chi *"/>
+            <input id="exp-amt" type="number" required placeholder="Số tiền *"/>
+            <button type="submit" class="btn btn-danger">${ICONS.plus} Ghi chi phí</button>
+          </form>
+          <div class="card stagger s-3" style="overflow:hidden;">
+            ${state.expenses.length === 0 ? `<div style="padding:1.5rem;text-align:center;" class="text-muted">${tr('noData')}</div>` :
+              state.expenses.map(ex => `
+                <div class="row-between" style="padding:0.85rem 1rem;border-bottom:1px solid var(--card-border);">
+                  <div><span class="badge badge-red">${esc(ex.category)}</span> <b style="margin-left:0.35rem;">${esc(ex.title)}</b><div class="text-muted" style="font-size:0.72rem;">${esc(ex.date)}</div></div>
+                  <div class="flex-row">
+                    <span class="text-red" style="font-weight:700;">-${fmtVND(ex.amount)}</span>
+                    <button style="color:var(--red);" data-exp-del="${esc(ex.id)}">${ICONS.trash}</button>
+                  </div>
+                </div>`).join('')}
+          </div>`;
+
+        document.getElementById('exp-form').onsubmit = (e) => {
+          e.preventDefault();
+          state.expenses.unshift({
+            id: genId('EXP'),
+            category: document.getElementById('exp-cat').value,
+            title: document.getElementById('exp-title').value.trim(),
+            amount: Number(document.getElementById('exp-amt').value) || 0,
+            date: todayStr()
+          });
+          saveJSON(KEYS.expenses, state.expenses);
+          showToast('Đã ghi chi phí!');
+          renderExpenses(root);
+        };
+        root.querySelectorAll('[data-exp-del]').forEach(b => {
+          b.onclick = () => {
+            state.expenses = state.expenses.filter(x => x.id !== b.getAttribute('data-exp-del'));
+            saveJSON(KEYS.expenses, state.expenses);
+            renderExpenses(root);
+          };
+        });
+      }
+
+      // =========================================================================
+      // SETTINGS (ADMIN FULL / STAFF PASSWORD)
+      // =========================================================================
+      function renderSettings(root) {
+        const isAdmin = state.currentUser.role === 'admin';
+        root.innerHTML = `
+          <div class="grid-2 stagger s-1">
+            ${isAdmin ? `
+              <div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;">
+                <div style="font-weight:700;">Danh sách Game</div>
+                <div style="display:flex;gap:0.5rem;">
+                  <input id="set-new-game" placeholder="Tên game mới..."/>
+                  <button id="set-add-game" class="btn btn-primary btn-sm">+ Thêm</button>
+                </div>
+                <div class="flex-row">
+                  ${state.games.length === 0 ? `<span class="text-muted" style="font-size:0.78rem;">Chưa có game nào</span>` :
+                    state.games.map(g => `<span class="chip">${esc(g)} <button data-del-game="${esc(g)}" style="color:var(--red);font-weight:700;">×</button></span>`).join('')}
+                </div>
+              </div>
+
+              <div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;">
+                <div style="font-weight:700;">Quản lý tài khoản Staff</div>
+                <form id="set-staff-form" class="grid-3">
+                  <input id="st-user" required placeholder="Username"/>
+                  <input id="st-name" placeholder="Tên hiển thị"/>
+                  <div class="pw-wrap">
+                    <input id="st-pw" type="password" required placeholder="Mật khẩu"/>
+                    <button type="button" class="pw-eye" data-toggle-pw="st-pw" aria-label="Hiện/ẩn mật khẩu"></button>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm" style="grid-column:1/-1;">+ Thêm Staff</button>
+                </form>
+                <div style="display:flex;flex-direction:column;gap:0.4rem;">
+                  ${state.users.filter(u => u.role === 'staff').map(u => `
+                    <div class="row-between" style="padding:0.5rem 0.7rem;border-radius:0.65rem;background:var(--accent-soft);font-size:0.82rem;">
+                      <span><b>${esc(u.displayName)}</b> <span class="text-muted">@${esc(u.username)}</span></span>
+                      <button data-del-staff="${esc(u.id)}" style="color:var(--red);">${ICONS.trash}</button>
+                    </div>`).join('')}
+                </div>
+              </div>
+
+              <div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;">
+                <div style="font-weight:700;">Cửa hàng & Dữ liệu</div>
+                <div><label>Tên Shop</label><input id="set-shop-name" value="${esc(state.settings.shopName)}"/></div>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <span>Hiệu ứng động (sao, mây, chuyển cảnh)</span>
+                  <input id="set-anim" type="checkbox" ${state.settings.animations ? 'checked' : ''} style="width:auto;accent-color:var(--accent);"/>
+                </label>
+                <div class="flex-row">
+                  <button id="btn-export-csv" class="btn btn-green btn-sm">Xuất CSV</button>
+                  <button id="btn-backup-json" class="btn btn-soft btn-sm">Sao lưu JSON</button>
+                  <label class="btn btn-soft btn-sm" style="margin:0;cursor:pointer;">Phục hồi JSON<input id="inp-restore-json" type="file" accept="application/json" style="display:none;"/></label>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:0.75rem;">
+              <div style="font-weight:700;">Đổi mật khẩu</div>
+              <form id="pw-form" style="display:flex;flex-direction:column;gap:0.6rem;">
+                <div class="pw-wrap">
+                  <input id="pw-old" type="password" required placeholder="Mật khẩu hiện tại"/>
+                  <button type="button" class="pw-eye" data-toggle-pw="pw-old" aria-label="Hiện/ẩn mật khẩu"></button>
+                </div>
+                <div class="pw-wrap">
+                  <input id="pw-new" type="password" required placeholder="Mật khẩu mới (>= 4 ký tự)"/>
+                  <button type="button" class="pw-eye" data-toggle-pw="pw-new" aria-label="Hiện/ẩn mật khẩu"></button>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Cập nhật mật khẩu</button>
+              </form>
+            </div>
+          </div>`;
+
+        bindPasswordToggles(root);
+
+        if (isAdmin) {
+          document.getElementById('set-add-game').onclick = () => {
+            const v = document.getElementById('set-new-game').value.trim();
+            if (!v || state.games.includes(v)) return;
+            state.games.push(v); saveJSON(KEYS.games, state.games);
+            showToast('Đã thêm game: ' + v); renderSettings(root);
+          };
+          root.querySelectorAll('[data-del-game]').forEach(b => {
+            b.onclick = () => {
+              state.games = state.games.filter(x => x !== b.getAttribute('data-del-game'));
+              saveJSON(KEYS.games, state.games); renderSettings(root);
+            };
+          });
+          document.getElementById('set-staff-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('st-user').value.trim();
+            const pw = document.getElementById('st-pw').value;
+            if (!u || pw.length < 4) { showToast('Mật khẩu >= 4 ký tự', 'error'); return; }
+            if (state.users.some(x => x.username.toLowerCase() === u.toLowerCase())) { showToast('Username đã tồn tại!', 'error'); return; }
+            const hash = await hashPassword(pw);
+            state.users.push({ id: genId('USR'), username: u, displayName: document.getElementById('st-name').value.trim() || u, passwordHash: hash, role: 'staff' });
+            saveJSON(KEYS.users, state.users);
+            showToast('Đã tạo Staff: ' + u); renderSettings(root);
+          };
+          root.querySelectorAll('[data-del-staff]').forEach(b => {
+            b.onclick = () => {
+              state.users = state.users.filter(x => x.id !== b.getAttribute('data-del-staff'));
+              saveJSON(KEYS.users, state.users); renderSettings(root);
+            };
+          });
+          document.getElementById('set-shop-name').onchange = (e) => {
+            state.settings.shopName = e.target.value.trim() || 'Sean Store Manager';
+            saveJSON(KEYS.settings, state.settings); applyTheme();
+          };
+          document.getElementById('set-anim').onchange = (e) => {
+            state.settings.animations = e.target.checked;
+            saveJSON(KEYS.settings, state.settings); applyTheme();
+          };
+          document.getElementById('btn-export-csv').onclick = () => {
+            const head = 'ID,Type,Game,Name,Qty,Revenue,CapitalAndFees,Profit,Status,Payment,Date,Note\n';
+            const rows = state.orders.map(o => {
+              const m = calcOrder(o);
+              return `${o.id},${o.type},"${o.game}","${String(o.name).replace(/"/g, '""')}",${o.qty},${m.revenue},${m.capital + m.fees},${m.profit},"${o.status}","${o.paymentStatus}",${o.date},"${String(o.note || '').replace(/"/g, '""')}"`;
+            }).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([head + rows], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `sean-store-${todayStr()}.csv`; a.click();
+            showToast('Đã xuất CSV!');
+          };
+          document.getElementById('btn-backup-json').onclick = () => {
+            const payload = { games: state.games, orders: state.orders, inventory: state.inventory, expenses: state.expenses, settings: state.settings };
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+            a.download = `sean-store-backup-${todayStr()}.json`; a.click();
+            showToast('Đã sao lưu JSON!');
+          };
+          document.getElementById('inp-restore-json').onchange = (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = () => {
+              try {
+                const d = JSON.parse(r.result);
+                if (Array.isArray(d.games)) { state.games = d.games; saveJSON(KEYS.games, d.games); }
+                if (Array.isArray(d.orders)) { state.orders = d.orders; saveJSON(KEYS.orders, d.orders); }
+                if (Array.isArray(d.inventory)) { state.inventory = d.inventory; saveJSON(KEYS.inventory, d.inventory); }
+                if (Array.isArray(d.expenses)) { state.expenses = d.expenses; saveJSON(KEYS.expenses, d.expenses); }
+                if (d.settings) { state.settings = d.settings; saveJSON(KEYS.settings, d.settings); }
+                showToast('Phục hồi thành công!'); renderAll();
+              } catch (err) { showToast('File JSON lỗi!', 'error'); }
+            };
+            r.readAsText(file);
+          };
+        }
+
+        document.getElementById('pw-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const oldH = await hashPassword(document.getElementById('pw-old').value);
+          const newPw = document.getElementById('pw-new').value;
+          const me = state.users.find(u => u.id === state.currentUser.id);
+          if (!me || me.passwordHash !== oldH) { showToast('Mật khẩu cũ không đúng!', 'error'); return; }
+          if (newPw.length < 4) { showToast('Mật khẩu mới >= 4 ký tự!', 'error'); return; }
+          const newH = await hashPassword(newPw);
+          state.users = state.users.map(u => u.id === me.id ? { ...u, passwordHash: newH } : u);
+          state.currentUser = { ...me, passwordHash: newH };
+          saveJSON(KEYS.users, state.users);
+          showToast('Đã đổi mật khẩu!'); e.target.reset();
+        };
+      }
+
+      // =========================================================================
+      // GLOBAL EVENTS
+      // =========================================================================
+      document.getElementById('login-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const u = document.getElementById('login-username').value.trim();
+        const p = document.getElementById('login-password').value;
+        const rem = document.getElementById('login-remember').checked;
+        const hash = await hashPassword(p);
+        const found = state.users.find(acc => acc.username.toLowerCase() === u.toLowerCase() && acc.passwordHash === hash);
+        if (!found) { showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error'); return; }
+        state.currentUser = found;
+        state.activeTab = found.role === 'admin' ? 'dashboard' : 'orders';
+        if (rem) localStorage.setItem(KEYS.session, JSON.stringify(found));
+        else sessionStorage.setItem(KEYS.session, JSON.stringify(found));
+        e.target.reset();
+        renderAll();
+      };
+
+      function doLogout() {
+        localStorage.removeItem(KEYS.session);
+        sessionStorage.removeItem(KEYS.session);
+        state.currentUser = null;
+        renderAll();
+      }
+      document.getElementById('sidebar-logout').onclick = doLogout;
+      document.getElementById('top-logout-btn').onclick = doLogout;
+
+      function toggleTheme() {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+        saveJSON(KEYS.settings, state.settings);
+        applyTheme();
+      }
+      function toggleLang() {
+        state.settings.lang = state.settings.lang === 'vi' ? 'en' : 'vi';
+        saveJSON(KEYS.settings, state.settings);
+        renderAll();
+      }
+      document.getElementById('login-theme-btn').onclick = toggleTheme;
+      document.getElementById('top-theme-btn').onclick = toggleTheme;
+      document.getElementById('login-lang-btn').onclick = toggleLang;
+      document.getElementById('top-lang-btn').onclick = toggleLang;
+
+      initSkyStars();
+      bindPasswordToggles(document);
+      initAuth().then(() => renderAll());
+    })();
+  </script>
+</body>
+</html>
+```
